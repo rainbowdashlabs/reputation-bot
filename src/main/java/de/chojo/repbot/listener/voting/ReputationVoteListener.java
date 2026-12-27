@@ -28,6 +28,7 @@ import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import net.dv8tion.jda.api.exceptions.ErrorHandler;
 import net.dv8tion.jda.api.exceptions.ErrorResponseException;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.requests.ErrorResponse;
@@ -47,6 +48,7 @@ import java.util.regex.Pattern;
 public class ReputationVoteListener extends ListenerAdapter {
     private static final ActionRowChildComponent DELETE =
             Button.of(ButtonStyle.DANGER, "vote:delete", Emoji.fromUnicode("🗑️"));
+    private static final int APPLICATION_NOT_AUTHORIZED = 20062;
     private static final Pattern VOTE = Pattern.compile("vote:(?<id>\\d*?)");
     private final GuildRepository guildRepository;
     private final ReputationService reputationService;
@@ -201,27 +203,35 @@ public class ReputationVoteListener extends ListenerAdapter {
             remaining = maxMessageReputation;
         }
 
-        message.replyEmbeds(builder.build()).addComponents(componentRows).queue(voteMessage -> {
-            voteRequests.put(
-                    voteMessage.getIdLong(),
-                    new VoteRequest(
-                            message.getMember(),
-                            builder,
-                            voteMessage,
-                            message,
-                            components,
-                            Math.min(remaining, members.size())));
-            voteMessage
-                    .delete()
-                    .queueAfter(
-                            1,
-                            TimeUnit.MINUTES,
-                            submit -> voteRequests.remove(voteMessage.getIdLong()),
-                            ErrorResponseException.ignore(
-                                    ErrorResponse.UNKNOWN_MESSAGE,
-                                    ErrorResponse.UNKNOWN_CHANNEL,
-                                    ErrorResponse.ILLEGAL_OPERATION_ARCHIVED_THREAD));
-        });
+        message.replyEmbeds(builder.build())
+                .addComponents(componentRows)
+                .queue(
+                        voteMessage -> {
+                            voteRequests.put(
+                                    voteMessage.getIdLong(),
+                                    new VoteRequest(
+                                            message.getMember(),
+                                            builder,
+                                            voteMessage,
+                                            message,
+                                            components,
+                                            Math.min(remaining, members.size())));
+                            voteMessage
+                                    .delete()
+                                    .queueAfter(
+                                            1,
+                                            TimeUnit.MINUTES,
+                                            submit -> voteRequests.remove(voteMessage.getIdLong()),
+                                            ErrorResponseException.ignore(
+                                                    ErrorResponse.UNKNOWN_MESSAGE,
+                                                    ErrorResponse.UNKNOWN_CHANNEL,
+                                                    ErrorResponse.ILLEGAL_OPERATION_ARCHIVED_THREAD));
+                        },
+                        new ErrorHandler().ignore(ReputationVoteListener::isApplicationNotAuthorized));
+    }
+
+    private static boolean isApplicationNotAuthorized(Throwable throwable) {
+        return throwable instanceof ErrorResponseException e && e.getErrorCode() == APPLICATION_NOT_AUTHORIZED;
     }
 
     private List<ActionRow> getComponentRows(List<ActionRowChildComponent> components) {
