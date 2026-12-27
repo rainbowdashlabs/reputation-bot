@@ -60,6 +60,9 @@ dependencies {
     implementation(libs.cjda.util) {
         exclude(group = "club.minnced", module = "opus-java")
     }
+    implementation(libs.jda) {
+        exclude(group = "club.minnced", module = "opus-java")
+    }
 
     annotationProcessor(libs.javalin.openapi.processor)
     implementation(libs.bundles.javalin.openapi)
