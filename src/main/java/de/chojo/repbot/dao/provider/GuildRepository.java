@@ -136,7 +136,7 @@ public class GuildRepository {
                 OFFSET ?
                 LIMIT ?;
                 """)
-                .single(call().bind(page * pageSize).bind(pageSize))
+                .single(call().bind((long) page * pageSize).bind(pageSize))
                 .map(row -> byId(row.getLong("guild_id")))
                 .all();
     }

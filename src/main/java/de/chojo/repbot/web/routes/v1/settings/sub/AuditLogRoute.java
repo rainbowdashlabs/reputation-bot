@@ -50,8 +50,12 @@ public class AuditLogRoute implements RoutesBuilder {
             responses = {@OpenApiResponse(status = "200", content = @OpenApiContent(from = AuditLogPagePOJO.class))})
     public void getAuditLog(Context ctx) {
         GuildSession session = ctx.sessionAttribute(SessionAttribute.GUILD_SESSION);
-        int page = ctx.queryParamAsClass("page", Integer.class).getOrDefault(0);
-        int entries = ctx.queryParamAsClass("entries", Integer.class).getOrDefault(50);
+        int page = ctx.queryParamAsClass("page", Integer.class)
+                .check(value -> value >= 0, "page must not be negative")
+                .getOrDefault(0);
+        int entries = ctx.queryParamAsClass("entries", Integer.class)
+                .check(value -> value > 0, "entries must be positive")
+                .getOrDefault(50);
 
         long guildId = session.repGuild().guildId();
         List<SettingsAuditLog> auditLogs = settingsAuditLogRepository.getAuditLog(guildId, page, entries);

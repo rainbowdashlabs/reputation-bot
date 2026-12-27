@@ -50,13 +50,21 @@ public abstract class BaseRankingRoute implements RoutesBuilder {
         int maxPages = reputationLogUnlocked
                 ? Integer.MAX_VALUE
                 : configuration.skus().features().reputationLog().defaultSize();
-        return Math.min(ctx.queryParamAsClass("page", Integer.class).getOrDefault(0), maxPages - 1);
+        return Math.min(
+                ctx.queryParamAsClass("page", Integer.class)
+                        .check(value -> value >= 0, "page must not be negative")
+                        .getOrDefault(0),
+                maxPages - 1);
     }
 
     protected int resolvePageSize(Context ctx, GuildSession session) {
         boolean reputationLogUnlocked =
                 session.premiumValidator().features().reputationLog().unlocked();
         int maxPageSize = reputationLogUnlocked ? MAX_PAGE_SIZE : FREE_MAX_PAGE_SIZE;
-        return Math.min(ctx.queryParamAsClass("pageSize", Integer.class).getOrDefault(DEFAULT_PAGE_SIZE), maxPageSize);
+        return Math.min(
+                ctx.queryParamAsClass("pageSize", Integer.class)
+                        .check(value -> value > 0, "pageSize must be positive")
+                        .getOrDefault(DEFAULT_PAGE_SIZE),
+                maxPageSize);
     }
 }

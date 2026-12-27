@@ -83,7 +83,7 @@ public class GuildGiven extends GuildRanking {
                 .single(call().bind("reset_date", resetDate(mode), INSTANT_TIMESTAMP)
                         .bind("date_init", mode.dateInit(), INSTANT_TIMESTAMP)
                         .bind("guild_id", guildId())
-                        .bind(page * pageSize)
+                        .bind((long) page * pageSize)
                         .bind(pageSize))
                 .map(RankingEntry::buildGivenRanking)
                 .all();

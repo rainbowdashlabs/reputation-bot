@@ -107,8 +107,12 @@ public class UserVoteRoute implements RoutesBuilder {
             responses = {@OpenApiResponse(status = "200", content = @OpenApiContent(from = VoteLogPagePOJO.class))})
     private void getVoteLog(@NotNull Context ctx) {
         UserSession session = ctx.sessionAttribute(SessionAttribute.USER_SESSION);
-        int page = ctx.queryParamAsClass("page", Integer.class).getOrDefault(0);
-        int entries = ctx.queryParamAsClass("entries", Integer.class).getOrDefault(25);
+        int page = ctx.queryParamAsClass("page", Integer.class)
+                .check(value -> value >= 0, "page must not be negative")
+                .getOrDefault(0);
+        int entries = ctx.queryParamAsClass("entries", Integer.class)
+                .check(value -> value > 0, "entries must be positive")
+                .getOrDefault(25);
 
         List<VoteLog> voteLogs = voteRepository.getVoteLog(session.userId(), page, entries);
         long maxPages = voteRepository.getVoteLogPages(session.userId(), entries);
