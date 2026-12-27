@@ -42,7 +42,7 @@ public class GuildReceived extends GuildRanking {
                 .single(call().bind("reset_date", resetDate(mode), INSTANT_TIMESTAMP)
                         .bind("guild_id", guildId())
                         .bind("date_init", mode.dateInit(), INSTANT_TIMESTAMP)
-                        .bind(page * pageSize)
+                        .bind((long) page * pageSize)
                         .bind(pageSize))
                 .map(RankingEntry::buildReceivedRanking)
                 .all();

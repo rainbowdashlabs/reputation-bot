@@ -22,7 +22,7 @@ public class VoteRepository {
     public List<VoteLog> getVoteLog(long userId, int page, int entries) {
         return query(
                         "SELECT user_id, guild_id, tokens, reason, created FROM vote_log WHERE user_id = ? ORDER BY created DESC LIMIT ? OFFSET ?")
-                .single(call().bind(userId).bind(entries).bind(page * entries))
+                .single(call().bind(userId).bind(entries).bind((long) page * entries))
                 .map(VoteLog::map)
                 .all();
     }

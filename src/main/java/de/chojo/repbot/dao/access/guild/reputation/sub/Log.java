@@ -155,7 +155,10 @@ public class Log implements GuildHolder {
                 OFFSET ?
                 LIMIT ?;
                 """, column)
-                .single(call().bind(id).bind(guildId()).bind(page * pageSize).bind(pageSize))
+                .single(call().bind(id)
+                        .bind(guildId())
+                        .bind((long) page * pageSize)
+                        .bind(pageSize))
                 .map(ReputationLogEntry::build)
                 .all();
     }

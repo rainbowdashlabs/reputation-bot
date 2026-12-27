@@ -19,7 +19,7 @@ import static de.chojo.sadu.queries.api.query.Query.query;
 public class SettingsAuditLogRepository {
     public List<SettingsAuditLog> getAuditLog(long guildId, int page, int entries) {
         return query("SELECT * FROM settings_audit_log WHERE guild_id = ? ORDER BY changed DESC LIMIT ? OFFSET ?")
-                .single(Call.call().bind(guildId).bind(entries).bind(page * entries))
+                .single(Call.call().bind(guildId).bind(entries).bind((long) page * entries))
                 .map(SettingsAuditLog::map)
                 .all();
     }

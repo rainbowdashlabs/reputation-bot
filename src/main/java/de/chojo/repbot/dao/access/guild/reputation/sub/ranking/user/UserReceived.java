@@ -53,7 +53,7 @@ public class UserReceived extends UserRanking {
                         .bind("reset_date", resetDate(mode), INSTANT_TIMESTAMP)
                         .bind(member.getIdLong())
                         .bind(mode.dateInit(), INSTANT_TIMESTAMP)
-                        .bind(page * pageSize)
+                        .bind((long) page * pageSize)
                         .bind(pageSize))
                 .map(RankingEntry::buildReceivedRanking)
                 .all();
