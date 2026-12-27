@@ -34,6 +34,7 @@ import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.requests.ErrorResponse;
 import net.dv8tion.jda.api.requests.RestAction;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -45,7 +46,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
+import static org.slf4j.LoggerFactory.getLogger;
+
 public class ReputationVoteListener extends ListenerAdapter {
+    private static final Logger log = getLogger(ReputationVoteListener.class);
     private static final ActionRowChildComponent DELETE =
             Button.of(ButtonStyle.DANGER, "vote:delete", Emoji.fromUnicode("🗑️"));
     private static final int APPLICATION_NOT_AUTHORIZED = 20062;
@@ -227,11 +231,30 @@ public class ReputationVoteListener extends ListenerAdapter {
                                                     ErrorResponse.UNKNOWN_CHANNEL,
                                                     ErrorResponse.ILLEGAL_OPERATION_ARCHIVED_THREAD));
                         },
-                        new ErrorHandler().ignore(ReputationVoteListener::isApplicationNotAuthorized));
+                        new ErrorHandler()
+                                .handle(
+                                        ErrorResponseException.class,
+                                        ReputationVoteListener::isApplicationNotAuthorized,
+                                        e -> logUnauthorizedReply(message, e)));
     }
 
-    private static boolean isApplicationNotAuthorized(Throwable throwable) {
-        return throwable instanceof ErrorResponseException e && e.getErrorCode() == APPLICATION_NOT_AUTHORIZED;
+    private static boolean isApplicationNotAuthorized(ErrorResponseException e) {
+        return e.getErrorCode() == APPLICATION_NOT_AUTHORIZED;
+    }
+
+    private static void logUnauthorizedReply(Message message, ErrorResponseException e) {
+        log.debug(
+                "Vote request reply rejected with {} on guild {} channel {} ({}) message {} type {} flags {} reference {} interaction {}: {}",
+                e.getErrorCode(),
+                message.getGuildIdLong(),
+                message.getChannelIdLong(),
+                message.getChannelType(),
+                message.getIdLong(),
+                message.getType(),
+                message.getFlagsRaw(),
+                message.getMessageReference() != null,
+                message.getInteractionMetadata() != null,
+                e.getMeaning());
     }
 
     private List<ActionRow> getComponentRows(List<ActionRowChildComponent> components) {
