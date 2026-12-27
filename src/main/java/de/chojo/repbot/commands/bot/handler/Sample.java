@@ -173,6 +173,7 @@ public class Sample implements SlashHandler {
                 null,
                 null,
                 null,
+                null,
                 Collections.emptyList(),
                 Collections.emptyList(),
                 Collections.emptyList(),

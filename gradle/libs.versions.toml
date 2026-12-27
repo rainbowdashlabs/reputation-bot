@@ -5,6 +5,7 @@ shadow = "9.6.1"
 idea-ext = "1.4.1"
 
 cjda-util = "3.0.0"
+jda = "6.8.0"
 javalin-openapi = "7.3.0"
 jackson = "2.23.0"
 re2j = "1.9"
@@ -23,6 +24,7 @@ testcontainers = "2.0.5"
 
 [libraries]
 cjda-util = { module = "de.chojo:cjda-util", version.ref = "cjda-util" }
+jda = { module = "net.dv8tion:JDA", version.ref = "jda" }
 
 javalin-openapi-processor = { module = "io.javalin.community.openapi:openapi-annotation-processor", version.ref = "javalin-openapi" }
 javalin-openapi-plugin = { module = "io.javalin.community.openapi:javalin-openapi-plugin", version.ref = "javalin-openapi" }
